@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Latihan Soal PAI & Budi Pekerti – Kelas XII SMK</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; color: #1a1a2e; }
+
+  header {
+    background: linear-gradient(135deg, #1a5276, #2e86c1);
+    color: white;
+    padding: 24px 20px;
+    text-align: center;
+  }
+  header h1 { font-size: 1.4rem; margin-bottom: 6px; }
+  header p { font-size: 0.88rem; opacity: 0.85; }
+
+  #quiz-container {
+    max-width: 780px;
+    margin: 30px auto;
+    padding: 0 16px 60px;
+  }
+
+  /* Progress */
+  #progress-bar-wrap {
+    background: #dde;
+    border-radius: 8px;
+    height: 8px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  #progress-bar { height: 100%; background: #2e86c1; transition: width .3s; width: 0%; }
+  #progress-label { font-size: 0.82rem; color: #555; margin-bottom: 18px; text-align: right; }
+
+  /* Card */
+  .card {
+    background: white;
+    border-radius: 14px;
+    padding: 26px 28px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.08);
+    margin-bottom: 20px;
+  }
+
+  .soal-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .nomor-soal {
+    background: #2e86c1;
+    color: white;
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.95rem;
+    flex-shrink: 0;
+  }
+  .soal-meta { font-size: 0.78rem; color: #888; }
+  .soal-tipe { 
+    display: inline-block; padding: 2px 8px;
+    background: #eaf4fb; color: #1a6ea0;
+    border-radius: 20px; font-size: 0.73rem; margin-top: 2px;
+  }
+
+  .soal-text { font-size: 1rem; line-height: 1.65; margin-bottom: 18px; font-weight: 500; }
+
+  /* Pilihan Ganda */
+  .pilihan { display: flex; flex-direction: column; gap: 10px; }
+  .pilihan label {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 15px;
+    border: 2px solid #dde;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all .15s;
+    font-size: 0.94rem;
+    line-height: 1.5;
+  }
+  .pilihan label:hover { border-color: #2e86c1; background: #f0f8ff; }
+  .pilihan input[type=radio], .pilihan input[type=checkbox] { margin-top: 3px; accent-color: #2e86c1; flex-shrink: 0; }
+
+  /* Benar-Salah */
+  .bs-list { display: flex; flex-direction: column; gap: 12px; }
+  .bs-item { background: #fafbfc; border: 1px solid #e0e4ea; border-radius: 10px; padding: 14px; }
+  .bs-pernyataan { font-size: 0.93rem; margin-bottom: 10px; line-height: 1.55; }
+  .bs-opsi { display: flex; gap: 16px; }
+  .bs-opsi label { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; cursor: pointer; }
+  .bs-opsi input { accent-color: #2e86c1; }
+
+  /* Menjodohkan */
+  .jodoh-container { display: flex; gap: 14px; flex-wrap: wrap; }
+  .jodoh-kiri, .jodoh-kanan { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 10px; }
+  .jodoh-item { padding: 11px 14px; border: 2px solid #dde; border-radius: 9px; font-size: 0.88rem; line-height: 1.45; }
+  .jodoh-item.kiri { background: #eef8ff; border-color: #90caf9; }
+  .jodoh-item select {
+    width: 100%; margin-top: 8px; padding: 6px 8px;
+    border: 1px solid #bbb; border-radius: 6px;
+    font-size: 0.85rem; background: white;
+  }
+  .jodoh-item.kanan { background: #fff8e1; border-color: #ffe082; font-style: italic; }
+  .jodoh-huruf { font-weight: 700; color: #b37000; margin-right: 4px; }
+
+  /* Tombol */
+  .btn-wrap { display: flex; gap: 12px; margin-top: 22px; justify-content: flex-end; }
+  button {
+    padding: 11px 26px;
+    border: none; border-radius: 9px;
+    font-size: 0.94rem; font-weight: 600;
+    cursor: pointer; transition: all .15s;
+  }
+  #btn-prev { background: #e0e0e0; color: #444; }
+  #btn-prev:hover { background: #c8c8c8; }
+  #btn-next { background: #2e86c1; color: white; }
+  #btn-next:hover { background: #1a6ea0; }
+  #btn-submit { background: #27ae60; color: white; display: none; }
+  #btn-submit:hover { background: #1e8449; }
+
+  /* Feedback jawaban */
+  .feedback {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 9px;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    display: none;
+  }
+  .feedback.benar { background: #e8f8f0; border-left: 4px solid #27ae60; color: #1e6b3e; }
+  .feedback.salah { background: #fdecea; border-left: 4px solid #e74c3c; color: #8b2012; }
+  .feedback.show { display: block; }
+
+  /* Hasil akhir */
+  #hasil {
+    display: none;
+    background: white;
+    border-radius: 16px;
+    padding: 40px 30px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,.1);
+  }
+  #hasil h2 { font-size: 1.5rem; margin-bottom: 10px; color: #1a5276; }
+  .nilai-besar { font-size: 4rem; font-weight: 700; color: #2e86c1; line-height: 1.1; }
+  .nilai-ket { font-size: 1rem; color: #555; margin: 8px 0 20px; }
+  .skor-detail { display: flex; justify-content: center; gap: 30px; margin: 18px 0; }
+  .skor-box { background: #f0f4f8; border-radius: 12px; padding: 14px 22px; }
+  .skor-box .num { font-size: 1.8rem; font-weight: 700; }
+  .skor-box .lbl { font-size: 0.8rem; color: #777; }
+  .benar-num { color: #27ae60; }
+  .salah-num { color: #e74c3c; }
+  #btn-ulang { margin-top: 24px; background: #2e86c1; color: white; padding: 13px 36px; font-size: 1rem; }
+  #btn-ulang:hover { background: #1a6ea0; }
+
+  /* State warna setelah submit */
+  .pilihan label.jawaban-benar { background: #e8f8f0; border-color: #27ae60; }
+  .pilihan label.jawaban-salah { background: #fdecea; border-color: #e74c3c; }
+
+  @media(max-width:540px){
+    .card { padding: 18px; }
+    .jodoh-container { flex-direction: column; }
+    header h1 { font-size: 1.15rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📖 Latihan Soal PAI & Budi Pekerti</h1>
+  <p>Kelas XII SMK &nbsp;|&nbsp; Tahun Pelajaran 2025/2026 &nbsp;|&nbsp; 50 Soal</p>
+</header>
+
+<div id="quiz-container">
+  <div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+  <div id="progress-label">Soal 1 dari 50</div>
+
+  <div class="card" id="soal-card">
+    <div class="soal-header">
+      <div class="nomor-soal" id="nomor-display">1</div>
+      <div>
+        <div class="soal-meta" id="materi-display">Materi</div>
+        <span class="soal-tipe" id="tipe-display">PG</span>
+      </div>
+    </div>
+    <div class="soal-text" id="soal-text"></div>
+    <div id="jawaban-area"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="btn-wrap">
+      <button id="btn-prev" onclick="prevSoal()">← Sebelumnya</button>
+      <button id="btn-cek" onclick="cekJawaban()">Cek Jawaban</button>
+      <button id="btn-next" onclick="nextSoal()">Selanjutnya →</button>
+      <button id="btn-submit" onclick="submitSemua()">Selesai & Lihat Nilai</button>
+    </div>
+  </div>
+
+  <div id="hasil">
+    <h2>🎉 Latihan Selesai!</h2>
+    <div class="nilai-besar" id="nilai-angka">0</div>
+    <div class="nilai-ket" id="nilai-ket"></div>
+    <div class="skor-detail">
+      <div class="skor-box"><div class="num benar-num" id="jml-benar">0</div><div class="lbl">Benar</div></div>
+      <div class="skor-box"><div class="num salah-num" id="jml-salah">0</div><div class="lbl">Salah</div></div>
+      <div class="skor-box"><div class="num" id="jml-kosong">0</div><div class="lbl">Tidak Dijawab</div></div>
+    </div>
+    <button id="btn-ulang" onclick="ulangLagi()">🔄 Ulangi Latihan</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  DATA SOAL
+// ============================================================
+const soalData = [
+  // 1
+  {
+    no: 1, materi: "Sabar & Tawakal – QS. Al-Baqarah:155 & Ar-Ra'd:11",
+    tipe: "PG",
+    soal: "Perhatikan QS. Al-Baqarah:155 dan QS. Ar-Ra'd:11 berikut. Kedua ayat tersebut mengajarkan bahwa makna sabar dan tawakal yang paling tepat adalah …",
+    opsi: [
+      "Menerima nasib buruk tanpa berusaha sama sekali",
+      "Berusaha sungguh-sungguh disertai menyerahkan hasil kepada Allah SWT",
+      "Berdiam diri dan menunggu pertolongan Allah tanpa ikhtiar",
+      "Hanya berdoa kepada Allah tanpa perlu usaha manusiawi",
+      "Mengandalkan orang lain dalam setiap urusan"
+    ],
+    kunci: 1,
+    pembahasan: "Sabar aktif dan tawakal sejati berarti berusaha secara maksimal (ikhtiar) kemudian menyerahkan hasilnya kepada Allah SWT. QS. Ar-Ra'd:11 menegaskan Allah tidak akan mengubah nasib suatu kaum sebelum kaum itu sendiri yang mengubahnya."
+  },
+  // 2
+  {
+    no: 2, materi: "Sabar Aktif dalam Kehidupan",
+    tipe: "PGK",
+    soal: "Berikut ini yang merupakan contoh perilaku sabar aktif dalam kehidupan sehari-hari adalah … (pilih SEMUA yang benar)",
+    opsi: [
+      "Terus belajar meskipun nilainya belum memuaskan",
+      "Mengeluh terus-menerus saat menghadapi kesulitan",
+      "Bersikap tenang dan mencari solusi saat masalah datang",
+      "Menyerah begitu saja ketika gagal pertama kali",
+      "Konsisten menjalankan ibadah meski kondisi sibuk"
+    ],
+    kunci: [0, 2, 4],
+    pembahasan: "Sabar aktif adalah sabar yang disertai ikhtiar: terus belajar, mencari solusi, dan konsisten beribadah. Mengeluh dan menyerah bukan cerminan sabar aktif."
+  },
+  // 3
+  {
+    no: 3, materi: "Tawakal Sejati",
+    tipe: "BS",
+    soal: "Tentukan kebenaran pernyataan berikut tentang tawakal:",
+    pernyataan: [
+      "Tawakal berarti menyerahkan semua urusan kepada Allah tanpa perlu berusaha sama sekali.",
+      "Rasulullah SAW menganjurkan untuk mengikat unta terlebih dahulu sebelum bertawakal.",
+      "Tawakal yang benar selalu didahului oleh ikhtiar yang sungguh-sungguh.",
+      "Orang yang bertawakal boleh meninggalkan kewajiban bekerja karena Allah yang akan mencukupi."
+    ],
+    kunci: [false, true, true, false],
+    pembahasan: "Tawakal sejati bukan pasif. Hadis Rasulullah SAW kepada sahabat yang ingin melepas unta: 'Ikatlah dulu, kemudian bertawakallah kepada Allah.' Ini menunjukkan ikhtiar harus mendahului tawakal."
+  },
+  // 4
+  {
+    no: 4, materi: "Moderasi Beragama – QS. Al-Hujurat:13",
+    tipe: "PG",
+    soal: "Nilai utama yang terkandung dalam QS. Al-Hujurat:13 yang menjadi landasan moderasi beragama adalah …",
+    opsi: [
+      "Persaingan antar umat beragama untuk menjadi yang terbaik",
+      "Pengakuan atas keberagaman dan sikap saling mengenal (ta'aruf)",
+      "Keharusan menyeragamkan seluruh praktik ibadah",
+      "Larangan bergaul dengan pemeluk agama lain",
+      "Keunggulan satu suku atas suku lainnya"
+    ],
+    kunci: 1,
+    pembahasan: "QS. Al-Hujurat:13 menekankan bahwa manusia diciptakan berbeda-beda (suku dan bangsa) agar saling mengenal (لِتَعَارَفُوا). Yang paling mulia di sisi Allah adalah yang paling bertakwa."
+  },
+  // 5
+  {
+    no: 5, materi: "Dialog Lintas Agama – Sikap Moderat",
+    tipe: "PGK",
+    soal: "Sikap moderat yang tepat dalam pergaulan antaragama di Indonesia adalah … (pilih SEMUA yang benar)",
+    opsi: [
+      "Menghormati pemeluk agama lain tanpa ikut serta dalam ritual ibadah mereka",
+      "Memaksakan keyakinan Islam kepada teman yang berbeda agama",
+      "Bekerja sama dalam kegiatan sosial kemasyarakatan lintas agama",
+      "Mengucapkan selamat hari raya kepada teman berbeda agama sebagai bentuk toleransi sosial",
+      "Menolak berteman dengan siapa pun yang berbeda keyakinan"
+    ],
+    kunci: [0, 2, 3],
+    pembahasan: "Moderasi beragama berarti menghormati perbedaan tanpa mencampuradukkan akidah. Kerja sama sosial dan ucapan selamat adalah bentuk toleransi yang diperbolehkan."
+  },
+  // 6
+  {
+    no: 6, materi: "Etika Bermedia Sosial dalam Islam",
+    tipe: "BS",
+    soal: "Nilai mana yang sesuai (B) atau tidak sesuai (S) dengan adab Islam di media sosial?",
+    pernyataan: [
+      "Menyebarkan berita tanpa tabayyun (verifikasi) terlebih dahulu.",
+      "Menghindari konten yang mengandung ghibah dan fitnah di media sosial.",
+      "Menggunakan media sosial untuk berdakwah dengan cara santun dan bijak.",
+      "Berkomentar kasar kepada siapa pun karena merasa anonim di internet."
+    ],
+    kunci: [false, true, true, false],
+    pembahasan: "Islam mewajibkan tabayyun (verifikasi) sebelum menyebarkan berita (QS. Al-Hujurat:6). Ghibah, fitnah, dan ucapan kasar dilarang, termasuk di dunia maya."
+  },
+  // 7
+  {
+    no: 7, materi: "Nilai Moderasi – QS. Al-Maidah:2",
+    tipe: "JODOH",
+    soal: "Jodohkan nilai moderasi dari QS. Al-Maidah:2 dengan contoh sikapnya!",
+    kiri: [
+      "Ta'awun (tolong-menolong dalam kebaikan)",
+      "Larangan ta'awun dalam dosa",
+      "Taqwa sebagai landasan moderasi",
+      "Bertanggung jawab atas perbuatan sendiri"
+    ],
+    kanan: [
+      { huruf: "A", teks: "Membantu korban bencana alam lintas agama" },
+      { huruf: "B", teks: "Menolak ajakan teman untuk mencontek saat ujian" },
+      { huruf: "C", teks: "Selalu ingat Allah dalam setiap tindakan" },
+      { huruf: "D", teks: "Mengakui kesalahan dan meminta maaf dengan tulus" }
+    ],
+    kunci: ["A", "B", "C", "D"],
+    pembahasan: "QS. Al-Maidah:2: 'Tolong-menolonglah dalam kebaikan dan takwa, dan janganlah tolong-menolong dalam perbuatan dosa dan permusuhan.'"
+  },
+  // 8
+  {
+    no: 8, materi: "Kerukunan Umat",
+    tipe: "PG",
+    soal: "Pesan utama ajaran Islam tentang kerukunan umat yang paling tepat adalah …",
+    opsi: [
+      "Persatuan hanya boleh terjadi di antara sesama Muslim",
+      "Islam mendorong perdamaian dan kerja sama untuk kemaslahatan bersama",
+      "Konflik antar umat adalah hal yang tidak dapat dihindari",
+      "Kerukunan hanya penting di negara mayoritas Muslim",
+      "Umat Islam harus menghindari hubungan apa pun dengan non-Muslim"
+    ],
+    kunci: 1,
+    pembahasan: "Islam adalah rahmatan lil 'alamin (rahmat bagi seluruh alam). Kerukunan dan perdamaian adalah inti ajaran Islam untuk mencapai kemaslahatan bersama."
+  },
+  // 9
+  {
+    no: 9, materi: "Rukun Islam & Rukun Iman",
+    tipe: "PG",
+    soal: "Pernyataan yang benar tentang hubungan rukun Islam dan rukun Iman adalah …",
+    opsi: [
+      "Rukun Iman hanya terdiri dari 3 perkara pokok",
+      "Rukun Islam mencakup enam hal yang wajib diyakini dalam hati",
+      "Rukun Islam adalah tindakan lahiriah, sedangkan rukun Iman adalah keyakinan batiniah yang keduanya saling melengkapi",
+      "Seseorang disebut Muslim sempurna hanya dengan mengucap syahadat",
+      "Rukun Iman dan Rukun Islam adalah hal yang sama dan identik"
+    ],
+    kunci: 2,
+    pembahasan: "Rukun Islam (5 perkara) adalah amal perbuatan lahiriah, sedangkan Rukun Iman (6 perkara) adalah keyakinan batiniah. Keduanya adalah fondasi agama Islam yang saling melengkapi."
+  },
+  // 10
+  {
+    no: 10, materi: "Rukun Islam",
+    tipe: "PG",
+    soal: "Berikut yang termasuk rukun Islam adalah …",
+    opsi: [
+      "Beriman kepada Malaikat",
+      "Beriman kepada hari kiamat",
+      "Menunaikan ibadah haji bagi yang mampu",
+      "Beriman kepada Qada dan Qadar",
+      "Beriman kepada Kitab-kitab Allah"
+    ],
+    kunci: 2,
+    pembahasan: "Rukun Islam ada 5: (1) Syahadat, (2) Shalat, (3) Zakat, (4) Puasa Ramadan, (5) Haji bagi yang mampu. Poin A, B, D, E adalah bagian dari Rukun Iman."
+  },
+  // 11
+  {
+    no: 11, materi: "Hubungan Iman, Islam, dan Ihsan",
+    tipe: "BS",
+    soal: "Tentukan kebenaran pernyataan berikut tentang hubungan iman, Islam, dan ihsan:",
+    pernyataan: [
+      "Ihsan adalah tingkatan tertinggi dalam beragama di mana seseorang beribadah seolah-olah melihat Allah.",
+      "Seseorang yang telah bersyahadat sudah pasti memiliki iman yang sempurna.",
+      "Iman tanpa amal (Islam) ibarat pohon tanpa buah.",
+      "Ihsan bisa dicapai tanpa terlebih dahulu memenuhi kewajiban Islam."
+    ],
+    kunci: [true, false, true, false],
+    pembahasan: "Ihsan adalah puncak beragama (beribadah seolah melihat Allah). Syahadat adalah pintu masuk Islam, namun iman yang sempurna membutuhkan amal. Ihsan dibangun di atas fondasi iman dan Islam."
+  },
+  // 12
+  {
+    no: 12, materi: "Makna Iman, Islam, Ihsan",
+    tipe: "JODOH",
+    soal: "Jodohkan konsep dengan contoh yang tepat!",
+    kiri: [
+      "Iman (keyakinan dalam hati)",
+      "Islam (amal perbuatan)",
+      "Ihsan (berbuat terbaik karena Allah)",
+      "Tawadu' (rendah hati)"
+    ],
+    kanan: [
+      { huruf: "A", teks: "Yakin sepenuh hati bahwa Allah itu Esa" },
+      { huruf: "B", teks: "Mendirikan shalat lima waktu tepat waktu" },
+      { huruf: "C", teks: "Menolong orang lain dengan tulus tanpa mengharap pujian" },
+      { huruf: "D", teks: "Tidak sombong meskipun memiliki jabatan tinggi" }
+    ],
+    kunci: ["A", "B", "C", "D"],
+    pembahasan: "Iman = keyakinan hati. Islam = amal lahiriah. Ihsan = berbuat terbaik dan tulus karena merasa diawasi Allah. Tawadu' adalah akhlak rendah hati."
+  },
+  // 13
+  {
+    no: 13, materi: "Akhlak Rasulullah – Kisah Pengemis Yahudi",
+    tipe: "PG",
+    soal: "Kisah Rasulullah SAW yang menyuapi seorang pengemis Yahudi buta yang selalu menghina beliau mengajarkan nilai keteladanan berupa …",
+    opsi: [
+      "Menolong hanya sesama Muslim",
+      "Membalas kejahatan dengan kejahatan setimpal",
+      "Kasih sayang universal tanpa memandang suku, agama, atau status",
+      "Menghindari interaksi dengan non-Muslim",
+      "Bersikap diam dan tidak peduli terhadap orang yang memusuhi"
+    ],
+    kunci: 2,
+    pembahasan: "Rasulullah SAW adalah sosok yang penyayang kepada seluruh umat manusia. Kisah ini mengajarkan bahwa kasih sayang Islam bersifat universal dan tidak membeda-bedakan."
+  },
+  // 14
+  {
+    no: 14, materi: "Ilmu Kalam – Berpikir Rasional dalam Beragama",
+    tipe: "PG",
+    soal: "Pentingnya berpikir rasional dalam beragama yang ditekankan dalam Ilmu Kalam adalah untuk …",
+    opsi: [
+      "Meragukan seluruh ajaran agama yang tidak masuk akal",
+      "Memperkuat iman dengan dalil-dalil yang logis dan terstruktur",
+      "Mengganti Al-Qur'an dengan filsafat Barat",
+      "Membuktikan bahwa agama tidak relevan dengan kehidupan modern",
+      "Menolak semua pendapat ulama terdahulu"
+    ],
+    kunci: 1,
+    pembahasan: "Ilmu Kalam menggunakan akal dan logika untuk memperkuat iman, bukan meragukannya. Ilmu ini membantu umat Islam menjawab keraguan dan tantangan terhadap akidah secara ilmiah."
+  },
+  // 15
+  {
+    no: 15, materi: "Tujuan Ilmu Kalam",
+    tipe: "PGK",
+    soal: "Penerapan tujuan Ilmu Kalam dalam kehidupan nyata meliputi … (pilih SEMUA yang benar)",
+    opsi: [
+      "Mempertahankan akidah dari paham sesat",
+      "Mengajarkan keragu-raguan terhadap eksistensi Allah",
+      "Menjawab pertanyaan kritis tentang keimanan secara sistematis",
+      "Menolak seluruh ilmu pengetahuan modern",
+      "Membekali umat Islam dengan argumen yang kuat tentang keesaan Allah"
+    ],
+    kunci: [0, 2, 4],
+    pembahasan: "Tujuan Ilmu Kalam: mempertahankan akidah, menjawab keraguan secara rasional, dan membekali umat dengan argumen tauhid yang kuat. Bukan menolak ilmu pengetahuan."
+  },
+  // 16
+  {
+    no: 16, materi: "Dalil Naqli dan Aqli",
+    tipe: "BS",
+    soal: "Tentukan apakah pernyataan berikut termasuk contoh dalil yang benar:",
+    pernyataan: [
+      "QS. Al-Ikhlas adalah contoh dalil naqli dalam Ilmu Kalam.",
+      "Argumen kosmologis (sebab-akibat) untuk membuktikan adanya Allah adalah dalil aqli.",
+      "Dalil naqli lebih rendah kedudukannya dibanding dalil aqli dalam Islam.",
+      "Hadis Nabi SAW termasuk dalam dalil naqli."
+    ],
+    kunci: [true, true, false, true],
+    pembahasan: "Dalil naqli = bersumber dari Al-Qur'an dan Hadis. Dalil aqli = menggunakan akal/logika. Dalam Islam, keduanya saling melengkapi dan sama-sama penting."
+  },
+  // 17
+  {
+    no: 17, materi: "Ruang Lingkup Ilmu Kalam",
+    tipe: "JODOH",
+    soal: "Jodohkan istilah Ilmu Kalam dengan maknanya!",
+    kiri: [
+      "Tauhid Uluhiyah",
+      "Tauhid Rububiyah",
+      "Sifat Wajib Allah",
+      "Mukhalafah lil Hawadits"
+    ],
+    kanan: [
+      { huruf: "A", teks: "Mengesakan Allah dalam peribadatan dan penyembahan" },
+      { huruf: "B", teks: "Mengesakan Allah sebagai pencipta, pemelihara, dan pengatur alam" },
+      { huruf: "C", teks: "Sifat-sifat yang pasti dimiliki Allah, seperti Wujud dan Qidam" },
+      { huruf: "D", teks: "Allah berbeda dengan semua makhluk ciptaan-Nya" }
+    ],
+    kunci: ["A", "B", "C", "D"],
+    pembahasan: "Ruang lingkup Ilmu Kalam mencakup pembahasan tentang sifat-sifat Allah, tauhid uluhiyah, rububiyah, dan asma wa sifat."
+  },
+  // 18
+  {
+    no: 18, materi: "Tantangan Iman di Era Digital",
+    tipe: "PG",
+    soal: "Langkah paling tepat bagi seorang Muslim dalam menghadapi keraguan iman akibat konten digital yang menyesatkan adalah …",
+    opsi: [
+      "Menghapus semua akun media sosial selamanya",
+      "Memperdalam ilmu agama dan bertanya kepada ulama yang terpercaya",
+      "Mengikuti semua tren tanpa pertimbangan agama",
+      "Mengabaikan semua pertanyaan yang berkaitan dengan agama",
+      "Menyebarkan konten keraguan tersebut untuk didiskusikan secara bebas"
+    ],
+    kunci: 1,
+    pembahasan: "Solusi terbaik menghadapi keraguan digital adalah memperdalam ilmu agama, bertanya kepada ahlinya, dan tidak sembarangan menyebarkan konten yang belum terverifikasi."
+  },
+  // 19
+  {
+    no: 19, materi: "Sifat Munafik",
+    tipe: "PG",
+    soal: "Makna sifat munafik yang paling tepat berdasarkan hadis Nabi SAW adalah …",
+    opsi: [
+      "Orang yang rajin beribadah secara lahiriah saja",
+      "Orang yang beriman kepada Allah tetapi tidak menjalankan shalat",
+      "Orang yang menampakkan kebaikan di luar namun menyembunyikan kejahatan di dalam hatinya",
+      "Orang yang belum pernah mengenal Islam sama sekali",
+      "Orang yang suka berdebat tentang masalah agama"
+    ],
+    kunci: 2,
+    pembahasan: "Hadis Nabi SAW: tanda munafik ada 3 – jika berbicara berbohong, jika berjanji mengingkari, jika dipercaya berkhianat. Munafik adalah orang yang lahirnya berbeda dengan batinnya."
+  },
+  // 20
+  {
+    no: 20, materi: "Bahaya Sifat Munafik",
+    tipe: "PGK",
+    soal: "Dampak sifat munafik yang merusak tatanan masyarakat meliputi … (pilih SEMUA yang benar)",
+    opsi: [
+      "Hilangnya kepercayaan antarsesama anggota masyarakat",
+      "Tumbuhnya semangat gotong royong yang kuat",
+      "Rusaknya integritas pemimpin yang menjabat",
+      "Timbulnya perpecahan dan konflik internal komunitas",
+      "Meningkatnya kesadaran beragama di masyarakat"
+    ],
+    kunci: [0, 2, 3],
+    pembahasan: "Sifat munafik merusak kepercayaan, integritas kepemimpinan, dan menyebabkan perpecahan. Islam sangat melarang kemunafikan karena dampak sosialnya yang luas."
+  },
+  // 21
+  {
+    no: 21, materi: "Qalbun Salim – Tanda Hati yang Keras",
+    tipe: "BS",
+    soal: "Tentukan kebenaran tanda-tanda hati yang keras (qasiyul qalb) berikut:",
+    pernyataan: [
+      "Tidak pernah menangis atau merasa tersentuh saat mendengar ayat Al-Qur'an.",
+      "Sering lupa bersyukur atas nikmat Allah yang diterima.",
+      "Selalu merasa tenang dan damai saat mengingat Allah (dzikir).",
+      "Mudah melakukan perbuatan maksiat tanpa rasa bersalah."
+    ],
+    kunci: [true, true, false, true],
+    pembahasan: "Hati yang keras ditandai dengan tidak tersentuh oleh Al-Qur'an, lupa bersyukur, dan mudah berbuat maksiat. Hati yang sehat (qalbun salim) justru merasakan ketenangan dalam dzikir (QS. Ar-Ra'd:28)."
+  },
+  // 22
+  {
+    no: 22, materi: "Jenis-Jenis Hati",
+    tipe: "JODOH",
+    soal: "Jodohkan jenis hati dengan maknanya!",
+    kiri: [
+      "Qalbun Salim (Hati yang sehat)",
+      "Qalbun Mayyit (Hati yang mati)",
+      "Qalbun Maridh (Hati yang sakit)",
+      "Qalbun Munib (Hati yang kembali)"
+    ],
+    kanan: [
+      { huruf: "A", teks: "Hati yang bersih dari syirik dan selalu dekat dengan Allah" },
+      { huruf: "B", teks: "Hati yang tidak mengenal Allah dan penuh dengan kemaksiatan" },
+      { huruf: "C", teks: "Hati yang masih ada iman tetapi juga diwarnai oleh penyakit seperti riya dan hasad" },
+      { huruf: "D", teks: "Hati yang selalu bertaubat dan kembali kepada Allah" }
+    ],
+    kunci: ["A", "B", "C", "D"],
+    pembahasan: "Islam membagi kondisi hati: salim (sehat), mayyit (mati secara spiritual), maridh (sakit/tercemar), dan munib (selalu kembali kepada Allah)."
+  },
+  // 23
+  {
+    no: 23, materi: "Etika Kerja – QS. At-Taubah:105",
+    tipe: "PG",
+    soal: "Berdasarkan QS. At-Taubah:105, makna bekerja dalam Islam yang paling tepat adalah …",
+    opsi: [
+      "Bekerja hanya untuk mendapatkan uang sebanyak-banyaknya",
+      "Bekerja adalah bentuk ibadah yang akan disaksikan Allah, Rasul, dan sesama manusia",
+      "Pekerjaan duniawi tidak ada hubungannya dengan nilai agama",
+      "Hanya pekerjaan di bidang agama yang bernilai ibadah",
+      "Bekerja keras adalah tanda kufur nikmat"
+    ],
+    kunci: 1,
+    pembahasan: "QS. At-Taubah:105: 'Katakanlah, bekerjalah kalian, maka Allah dan Rasul-Nya serta orang-orang mukmin akan melihat pekerjaanmu.' Bekerja adalah ibadah yang disaksikan Allah."
+  },
+  // 24
+  {
+    no: 24, materi: "Sikap Inovatif dalam Organisasi",
+    tipe: "PGK",
+    soal: "Sikap inovatif yang Islami dalam sebuah organisasi meliputi … (pilih SEMUA yang benar)",
+    opsi: [
+      "Menciptakan solusi baru untuk masalah yang dihadapi organisasi",
+      "Puas dengan cara kerja lama meskipun sudah tidak efektif",
+      "Berani mencoba pendekatan baru dengan tetap berpegang pada prinsip halal",
+      "Belajar dari kegagalan dan terus memperbaiki diri",
+      "Menolak perubahan karena dianggap bid'ah"
+    ],
+    kunci: [0, 2, 3],
+    pembahasan: "Inovasi dalam Islam dianjurkan selama tidak melanggar syariat. Islam mendorong kreativitas, perbaikan berkelanjutan, dan adaptasi terhadap perubahan zaman."
+  },
+  // 25
+  {
+    no: 25, materi: "Etika Organisasi dalam Islam",
+    tipe: "BS",
+    soal: "Tentukan kebenaran pernyataan tentang etika organisasi dalam Islam:",
+    pernyataan: [
+      "Amanah (dapat dipercaya) adalah etika utama dalam organisasi Islam.",
+      "Seorang pemimpin Muslim boleh berlaku otoriter demi efisiensi kerja.",
+      "Syura (musyawarah) adalah cara pengambilan keputusan yang dianjurkan Islam.",
+      "Transparansi dalam pengelolaan keuangan organisasi tidak diwajibkan dalam Islam."
+    ],
+    kunci: [true, false, true, false],
+    pembahasan: "Islam menekankan amanah, syura, dan transparansi dalam organisasi. Kepemimpinan otoriter bertentangan dengan prinsip musyawarah yang diajarkan Al-Qur'an (QS. Ali Imran:159)."
+  },
+  // 26
+  {
+    no: 26, materi: "Inovasi Kerja dalam Islam",
+    tipe: "JODOH",
+    soal: "Jodohkan ciri inovasi kerja dengan maknanya!",
+    kiri: [
+      "Kreatif",
+      "Adaptif",
+      "Kolaboratif",
+      "Berorientasi solusi"
+    ],
+    kanan: [
+      { huruf: "A", teks: "Menghasilkan ide-ide baru yang belum pernah ada sebelumnya" },
+      { huruf: "B", teks: "Mampu menyesuaikan diri dengan perubahan lingkungan kerja" },
+      { huruf: "C", teks: "Bekerja sama dengan tim untuk mencapai tujuan bersama" },
+      { huruf: "D", teks: "Fokus mencari jalan keluar dari setiap masalah yang dihadapi" }
+    ],
+    kunci: ["A", "B", "C", "D"],
+    pembahasan: "Empat ciri inovasi kerja islami: kreatif (ide baru), adaptif (fleksibel), kolaboratif (kerja tim), dan berorientasi solusi (fokus pada pemecahan masalah)."
+  },
+  // 27
+  {
+    no: 27, materi: "Syura – Musyawarah dalam Organisasi",
+    tipe: "PG",
+    soal: "Pentingnya musyawarah (syura) dalam organisasi menurut pandangan Islam adalah …",
+    opsi: [
+      "Hanya diperlukan saat ada konflik besar saja",
+      "Merupakan cara Islami untuk mengambil keputusan yang melibatkan semua pihak",
+      "Membuat proses pengambilan keputusan menjadi lebih lama dan tidak efisien",
+      "Hanya berlaku untuk keputusan urusan agama saja",
+      "Wajib diikuti oleh pemimpin meskipun hasil musyawarah buruk"
+    ],
+    kunci: 1,
+    pembahasan: "QS. Ali Imran:159 menganjurkan musyawarah dalam urusan bersama. Syura adalah prinsip demokrasi Islami yang menghasilkan keputusan lebih bijak dan diterima semua pihak."
+  },
+  // 28
+  {
+    no: 28, materi: "Kepemimpinan Islam",
+    tipe: "PG",
+    soal: "Sikap pemimpin yang paling sesuai dengan etika kepemimpinan Islam adalah …",
+    opsi: [
+      "Memanfaatkan jabatan untuk kepentingan pribadi dan keluarga",
+      "Bersikap adil, amanah, dan mengutamakan kepentingan rakyat/anggotanya",
+      "Berlaku keras dan tegas tanpa perlu mendengarkan masukan bawahan",
+      "Membuat keputusan sepihak tanpa melibatkan tim",
+      "Menampilkan kemewahan agar dihormati bawahannya"
+    ],
+    kunci: 1,
+    pembahasan: "Pemimpin Islami wajib amanah, adil, dan mengutamakan kemaslahatan orang yang dipimpin. Rasulullah SAW bersabda bahwa pemimpin adalah pelayan bagi rakyatnya."
+  },
+  // 29
+  {
+    no: 29, materi: "Hukum Waris – Langkah Pembagian Faraid",
+    tipe: "PG",
+    soal: "Urutan langkah yang benar dalam pembagian harta waris menurut faraid adalah …",
+    opsi: [
+      "Langsung dibagi rata kepada semua ahli waris",
+      "Menentukan ahli waris → Menyelesaikan hak mayit (hutang/wasiat) → Membagi sisa sesuai bagian faraid",
+      "Membagi harta terlebih dahulu, baru membayar hutang mayit",
+      "Mengutamakan bagian anak laki-laki tanpa mempertimbangkan ahli waris lain",
+      "Menyerahkan semua harta kepada negara"
+    ],
+    kunci: 1,
+    pembahasan: "Urutan faraid: (1) Biaya pengurusan jenazah, (2) Melunasi hutang, (3) Melaksanakan wasiat (maks. 1/3 harta), (4) Membagi sisa kepada ahli waris sesuai ketentuan."
+  },
+  // 30
+  {
+    no: 30, materi: "Hikmah Pembagian Waris",
+    tipe: "PGK",
+    soal: "Hikmah pembagian harta waris menurut hukum faraid Islam meliputi … (pilih SEMUA yang benar)",
+    opsi: [
+      "Mencegah penumpukan harta pada satu orang atau kelompok",
+      "Mewujudkan keadilan distribusi kekayaan dalam keluarga",
+      "Menghilangkan hak perempuan atas harta warisan",
+      "Menjaga silaturahmi keluarga agar tidak terpecah karena harta",
+      "Memberikan kepastian hukum bagi seluruh anggota keluarga"
+    ],
+    kunci: [0, 1, 3, 4],
+    pembahasan: "Faraid bukan mendiskriminasi perempuan (perempuan tetap mendapat bagian), melainkan mewujudkan keadilan berdasarkan tanggung jawab finansial. Hikmahnya: distribusi adil, cegah konflik keluarga, kepastian hukum."
+  },
+  // 31
+  {
+    no: 31, materi: "Ahli Waris",
+    tipe: "BS",
+    soal: "Tentukan kebenaran pernyataan tentang ahli waris berikut:",
+    pernyataan: [
+      "Suami merupakan salah satu ahli waris yang mendapatkan bagian dari harta istri yang meninggal.",
+      "Anak yang membunuh orang tuanya tetap berhak mendapat warisan.",
+      "Orang yang berbeda agama dengan pewaris tidak berhak mendapatkan warisan.",
+      "Anak perempuan mendapat bagian warisan separuh dari bagian anak laki-laki."
+    ],
+    kunci: [true, false, true, true],
+    pembahasan: "Penghalang waris (mawani' al-irts): membunuh pewaris, berbeda agama, dan perbudakan. Suami/istri adalah ahli waris. Anak perempuan mendapat ½ dari bagian anak laki-laki (ashabah)."
+  },
+  // 32
+  {
+    no: 32, materi: "Bagian Harta Waris",
+    tipe: "JODOH",
+    soal: "Jodohkan ahli waris dengan bagian yang diterimanya!",
+    kiri: [
+      "Suami (jika ada anak)",
+      "Istri (jika ada anak)",
+      "Anak perempuan tunggal (tidak ada saudara laki-laki)",
+      "Ibu (jika ada anak)"
+    ],
+    kanan: [
+      { huruf: "A", teks: "1/4 dari harta" },
+      { huruf: "B", teks: "1/8 dari harta" },
+      { huruf: "C", teks: "1/2 dari harta" },
+      { huruf: "D", teks: "1/6 dari harta" }
+    ],
+    kunci: ["A", "B", "C", "D"],
+    pembahasan: "Suami dapat 1/4 (jika ada anak) atau 1/2 (jika tidak ada anak). Istri dapat 1/8 (jika ada anak) atau 1/4 (jika tidak ada anak). Anak perempuan tunggal dapat 1/2. Ibu dapat 1/6 (jika ada anak)."
+  },
+  // 33
+  {
+    no: 33, materi: "Keadilan dalam Hukum Waris",
+    tipe: "PG",
+    soal: "Sebuah keluarga berselisih tentang pembagian warisan. Cara yang sesuai dengan hukum faraid adalah …",
+    opsi: [
+      "Membagi rata semua harta tanpa memperhitungkan ketentuan faraid",
+      "Mengikuti kehendak anak tertua sebagai pewaris tunggal",
+      "Menghitung bagian masing-masing ahli waris sesuai ketentuan Al-Qur'an dan membaginya dengan musyawarah",
+      "Menyerahkan semua keputusan kepada pengadilan umum tanpa dasar syariat",
+      "Menunda pembagian sampai tidak ada lagi yang berselisih"
+    ],
+    kunci: 2,
+    pembahasan: "Pembagian warisan harus mengikuti ketentuan faraid yang tertuang dalam Al-Qur'an (QS. An-Nisa:11-12) sebagai hukum yang wajib dilaksanakan."
+  },
+  // 34
+  {
+    no: 34, materi: "Bentuk-Bentuk Ijtihad",
+    tipe: "PG",
+    soal: "Seorang ulama menggabungkan beberapa pendapat ulama dari berbagai mazhab untuk menghasilkan hukum yang paling sesuai kondisi zaman. Jenis ijtihad yang digunakan adalah …",
+    opsi: [
+      "Ijma'",
+      "Qiyas",
+      "Intiqai (selektif)",
+      "Insya'i (kreatif)",
+      "Istihsan"
+    ],
+    kunci: 2,
+    pembahasan: "Ijtihad Intiqai adalah memilih pendapat terkuat dari berbagai mazhab. Ijma' = kesepakatan ulama. Qiyas = analogi. Insya'i = melahirkan hukum baru. Istihsan = menganggap baik."
+  },
+  // 35
+  {
+    no: 35, materi: "Urgensi Ijtihad bagi Umat Islam",
+    tipe: "PGK",
+    soal: "Fungsi ijtihad bagi umat Islam di era modern meliputi … (pilih SEMUA yang benar)",
+    opsi: [
+      "Menjawab persoalan hukum baru yang belum ada di zaman Nabi",
+      "Menggantikan seluruh hukum Al-Qur'an yang dianggap kuno",
+      "Menjaga relevansi syariat Islam dengan perkembangan zaman",
+      "Memutuskan hukum halal-haram teknologi digital",
+      "Memperbolehkan semua hal yang dilarang agama atas nama modernitas"
+    ],
+    kunci: [0, 2, 3],
+    pembahasan: "Ijtihad berfungsi menjawab masalah baru, menjaga relevansi syariat, dan memutuskan hukum hal-hal baru seperti teknologi. Ijtihad tidak boleh bertentangan dengan nash Al-Qur'an dan Hadis yang qath'i."
+  },
+  // 36
+  {
+    no: 36, materi: "Syarat Mujtahid",
+    tipe: "BS",
+    soal: "Tentukan kebenaran syarat-syarat menjadi mujtahid berikut:",
+    pernyataan: [
+      "Menguasai ilmu bahasa Arab dengan baik untuk memahami Al-Qur'an dan Hadis.",
+      "Cukup membaca terjemahan Al-Qur'an untuk bisa berijtihad.",
+      "Mengetahui nasikh mansukh (ayat yang menghapus dan yang dihapus).",
+      "Siapa pun boleh berijtihad dalam masalah agama tanpa syarat apapun."
+    ],
+    kunci: [true, false, true, false],
+    pembahasan: "Syarat mujtahid sangat ketat: menguasai bahasa Arab, Al-Qur'an, Hadis, ijma', qiyas, maqashid syariah, nasikh mansukh, dan ushul fiqih. Ijtihad bukan sembarangan."
+  },
+  // 37
+  {
+    no: 37, materi: "Bentuk Ijtihad – Contoh Kasus",
+    tipe: "JODOH",
+    soal: "Jodohkan bentuk ijtihad dengan contoh kasusnya!",
+    kiri: [
+      "Ijma'",
+      "Qiyas",
+      "Maslahah Mursalah",
+      "Istishab"
+    ],
+    kanan: [
+      { huruf: "A", teks: "Seluruh ulama sepakat bahwa Al-Qur'an harus dibukukan menjadi satu mushaf" },
+      { huruf: "B", teks: "Narkoba diharamkan karena diqiyaskan dengan khamr yang memabukkan" },
+      { huruf: "C", teks: "Membuat peraturan lalu lintas demi keselamatan umum" },
+      { huruf: "D", teks: "Sesuatu yang sudah pasti halal dianggap tetap halal sampai ada dalil yang mengharamkan" }
+    ],
+    kunci: ["A", "B", "C", "D"],
+    pembahasan: "Ijma' = kesepakatan ulama. Qiyas = analogi berdasarkan illat yang sama. Maslahah mursalah = kemaslahatan umum yang tidak disebutkan nash. Istishab = mempertahankan hukum asal."
+  },
+  // 38
+  {
+    no: 38, materi: "Ijtihad Kontemporer – Donor Organ",
+    tipe: "PG",
+    soal: "Melalui pendekatan ijtihad kontemporer, hukum donor organ tubuh seseorang yang telah meninggal untuk menyelamatkan nyawa orang lain adalah …",
+    opsi: [
+      "Haram secara mutlak tanpa pengecualian",
+      "Wajib dilakukan bagi setiap Muslim yang mampu",
+      "Diperbolehkan dengan syarat-syarat tertentu berdasarkan kaidah darurat dan maslahah",
+      "Mubah (boleh) tanpa syarat apapun",
+      "Makruh karena merusak kesempurnaan jasad"
+    ],
+    kunci: 2,
+    pembahasan: "Mayoritas ulama kontemporer memperbolehkan donor organ berdasarkan kaidah: 'Kedaruratan memperbolehkan yang dilarang' dan prinsip maslahah (menyelamatkan nyawa). Namun tetap ada syarat-syaratnya."
+  },
+  // 39
+  {
+    no: 39, materi: "Ijtihad Maslahah",
+    tipe: "PG",
+    soal: "Bentuk ijtihad yang mempertimbangkan kemaslahatan umat sebagai dasar penetapan hukum, meskipun tidak ada dalil khusus yang menyebutkannya, disebut …",
+    opsi: [
+      "Ijma'",
+      "Istihsan",
+      "Maslahah Mursalah",
+      "Qiyas",
+      "Urf"
+    ],
+    kunci: 2,
+    pembahasan: "Maslahah Mursalah adalah penetapan hukum berdasarkan kemaslahatan umum yang tidak disebutkan secara khusus dalam nash, namun juga tidak bertentangan dengannya."
+  },
+  // 40
+  {
+    no: 40, materi: "Peradaban Islam – Dinasti Abbasiyah",
+    tipe: "PG",
+    soal: "Faktor utama yang menjadikan Dinasti Abbasiyah sebagai puncak kejayaan peradaban Islam adalah …",
+    opsi: [
+      "Kekuatan militer yang tidak tertandingi di dunia",
+      "Perluasan wilayah hingga seluruh Eropa",
+      "Kemajuan ilmu pengetahuan, penerjemahan, dan patronase terhadap para ilmuwan",
+      "Isolasi diri dari kebudayaan dan ilmu pengetahuan bangsa lain",
+      "Penolakan terhadap semua warisan ilmu Yunani dan Persia"
+    ],
+    kunci: 2,
+    pembahasan: "Kejayaan Abbasiyah (750–1258 M) ditandai dengan Gerakan Penerjemahan (Bayt al-Hikmah), dukungan khalifah kepada ilmuwan, dan kemajuan dalam matematika, kedokteran, astronomi, dan filsafat."
+  },
+  // 41
+  {
+    no: 41, materi: "Persebaran Islam di Dunia",
+    tipe: "PGK",
+    soal: "Pernyataan yang benar tentang persebaran Islam di dunia adalah … (pilih SEMUA yang benar)",
+    opsi: [
+      "Islam menyebar ke Nusantara melalui jalur perdagangan, pernikahan, dan pendidikan",
+      "Islam masuk ke Afrika hanya melalui peperangan dan paksaan",
+      "Wali Songo berperan besar dalam islamisasi Pulau Jawa dengan pendekatan budaya",
+      "Islam saat ini dianut oleh lebih dari 1,8 miliar penduduk dunia",
+      "Islam masuk ke Eropa pertama kali melalui ekspansi ke Andalusia (Spanyol)"
+    ],
+    kunci: [0, 2, 3, 4],
+    pembahasan: "Islam menyebar melalui perdagangan, pernikahan, dan dakwah damai (bukan hanya perang). Wali Songo menggunakan pendekatan budaya lokal. Islam adalah agama terbesar kedua di dunia."
+  },
+  // 42
+  {
+    no: 42, materi: "Tokoh Peradaban Islam",
+    tipe: "JODOH",
+    soal: "Jodohkan tokoh ilmuwan Islam dengan kontribusinya!",
+    kiri: [
+      "Ibnu Sina (Avicenna)",
+      "Al-Khawarizmi",
+      "Ibnu Khaldun",
+      "Al-Biruni"
+    ],
+    kanan: [
+      { huruf: "A", teks: "Bapak kedokteran modern, menulis Al-Qanun fi al-Thibb" },
+      { huruf: "B", teks: "Penemu aljabar dan angka nol, bapak matematika modern" },
+      { huruf: "C", teks: "Bapak sosiologi dan sejarah, menulis Muqaddimah" },
+      { huruf: "D", teks: "Ilmuwan ensiklopedis yang menguasai geografi, astronomi, dan sejarah" }
+    ],
+    kunci: ["A", "B", "C", "D"],
+    pembahasan: "Para ilmuwan Islam memberikan kontribusi besar: Ibnu Sina (kedokteran), Al-Khawarizmi (matematika/aljabar), Ibnu Khaldun (sosiologi), Al-Biruni (geografi & sains)."
+  },
+  // 43
+  {
+    no: 43, materi: "Kebangkitan Islam Modern",
+    tipe: "PG",
+    soal: "Langkah paling strategis untuk membangun kembali kejayaan peradaban Islam di era modern adalah …",
+    opsi: [
+      "Menolak semua ilmu pengetahuan Barat karena dianggap kafir",
+      "Kembali ke masa lalu tanpa beradaptasi dengan zaman",
+      "Menguasai ilmu pengetahuan dan teknologi dengan tetap berlandaskan nilai-nilai Islam",
+      "Meninggalkan identitas Islam demi diterima komunitas global",
+      "Mengandalkan kekayaan alam semata tanpa investasi sumber daya manusia"
+    ],
+    kunci: 2,
+    pembahasan: "Kebangkitan Islam modern memerlukan penguasaan sains dan teknologi yang dilandasi akhlak dan nilai-nilai Islam. Seperti yang dilakukan para ilmuwan Muslim zaman keemasan."
+  },
+  // 44
+  {
+    no: 44, materi: "Nilai Perjuangan Tokoh Islam Indonesia",
+    tipe: "PG",
+    soal: "Nilai toleransi yang dapat diteladani dari perjuangan tokoh-tokoh Islam dalam kemerdekaan Indonesia adalah …",
+    opsi: [
+      "Mengutamakan kepentingan agama Islam di atas kepentingan bangsa",
+      "Menolak bekerja sama dengan pejuang non-Muslim",
+      "Berjuang bersama seluruh komponen bangsa tanpa memandang latar belakang agama demi kemerdekaan",
+      "Mendirikan negara Islam sebagai satu-satunya tujuan perjuangan",
+      "Menganggap penjajah Belanda sebagai musuh karena berbeda agama saja"
+    ],
+    kunci: 2,
+    pembahasan: "Tokoh Islam Indonesia seperti KH. Hasyim Asy'ari, HOS Cokroaminoto, dan lainnya berjuang bersama seluruh anak bangsa. Resolusi Jihad NU misalnya, ditujukan untuk kemerdekaan seluruh bangsa Indonesia."
+  },
+  // 45
+  {
+    no: 45, materi: "Peran NU dalam Kemerdekaan",
+    tipe: "PG",
+    soal: "Peran Nahdlatul Ulama (NU) yang paling signifikan dalam perjuangan kemerdekaan Indonesia adalah …",
+    opsi: [
+      "Mendirikan sekolah-sekolah modern bergaya Barat",
+      "Mengeluarkan Resolusi Jihad yang mewajibkan umat Islam membela tanah air",
+      "Mendukung penjajahan Belanda demi ketertiban",
+      "Melarang anggotanya terlibat dalam politik nasional",
+      "Hanya fokus pada kegiatan keagamaan tanpa peduli kemerdekaan"
+    ],
+    kunci: 1,
+    pembahasan: "Resolusi Jihad NU (22 Oktober 1945) yang difatwakan oleh KH. Hasyim Asy'ari menjadi spirit perlawanan rakyat, termasuk dalam pertempuran heroik 10 November 1945 di Surabaya."
+  },
+  // 46
+  {
+    no: 46, materi: "Sejarah Organisasi Islam – Persis",
+    tipe: "BS",
+    soal: "Tentukan kebenaran pernyataan tentang organisasi Islam di Indonesia:",
+    pernyataan: [
+      "Persatuan Islam (Persis) didirikan di Bandung pada tahun 1923.",
+      "Muhammadiyah didirikan oleh KH. Ahmad Dahlan di Yogyakarta pada tahun 1912.",
+      "Nahdlatul Ulama (NU) didirikan oleh KH. Hasyim Asy'ari pada tahun 1926.",
+      "Al-Irsyad Al-Islamiyyah adalah organisasi yang fokus pada gerakan kebangsaan semata."
+    ],
+    kunci: [true, true, true, false],
+    pembahasan: "Persis (1923, Bandung), Muhammadiyah (1912, Yogyakarta, oleh KH. Ahmad Dahlan), NU (1926, oleh KH. Hasyim Asy'ari). Al-Irsyad fokus pada pendidikan dan dakwah Islam, bukan gerakan kebangsaan semata."
+  },
+  // 47
+  {
+    no: 47, materi: "Tokoh Pendiri Organisasi Islam",
+    tipe: "JODOH",
+    soal: "Jodohkan organisasi Islam dengan tokoh pendirinya!",
+    kiri: [
+      "Muhammadiyah",
+      "Nahdlatul Ulama (NU)",
+      "Persatuan Islam (Persis)",
+      "Sarekat Islam"
+    ],
+    kanan: [
+      { huruf: "A", teks: "KH. Ahmad Dahlan" },
+      { huruf: "B", teks: "KH. Hasyim Asy'ari" },
+      { huruf: "C", teks: "A. Hassan & Muhammad Yunus" },
+      { huruf: "D", teks: "HOS. Cokroaminoto" }
+    ],
+    kunci: ["A", "B", "C", "D"],
+    pembahasan: "Muhammadiyah (KH. Ahmad Dahlan, 1912), NU (KH. Hasyim Asy'ari, 1926), Persis (A. Hassan & Muhammad Yunus, 1923), Sarekat Islam (HOS. Cokroaminoto)."
+  },
+  // 48
+  {
+    no: 48, materi: "Nilai Perjuangan Organisasi Islam",
+    tipe: "PG",
+    soal: "Semangat dakwah organisasi-organisasi Islam di Indonesia yang patut diteladani generasi muda adalah …",
+    opsi: [
+      "Fanatisme buta terhadap satu organisasi dan memusuhi yang lain",
+      "Berdakwah untuk kepentingan politik partai tertentu saja",
+      "Ikhlas, konsisten, dan kreatif dalam menyebarkan nilai Islam yang rahmatan lil 'alamin",
+      "Menolak kerja sama antar organisasi Islam",
+      "Hanya aktif di media sosial tanpa kegiatan nyata di masyarakat"
+    ],
+    kunci: 2,
+    pembahasan: "Semangat dakwah para pendiri organisasi Islam: ikhlas, konsisten berjuang, kreatif dalam metode, dan bertujuan mewujudkan Islam sebagai rahmat bagi seluruh alam."
+  },
+  // 49
+  {
+    no: 49, materi: "Dakwah Berkemajuan – Globalisasi",
+    tipe: "PG",
+    soal: "Langkah dakwah yang paling sesuai dengan semangat Islam berkemajuan di era globalisasi adalah …",
+    opsi: [
+      "Menolak penggunaan teknologi dalam berdakwah karena dianggap bid'ah",
+      "Memanfaatkan media digital untuk menyebarkan nilai Islam yang moderat dan rahmatan lil 'alamin",
+      "Berdakwah hanya di masjid dan pesantren tanpa menyentuh ruang publik",
+      "Menggunakan cara-cara kekerasan untuk menegakkan syariat",
+      "Berfokus pada ritual ibadah saja tanpa memperhatikan masalah sosial"
+    ],
+    kunci: 1,
+    pembahasan: "Islam berkemajuan memanfaatkan teknologi dan media digital sebagai sarana dakwah yang efektif untuk menyebarkan nilai-nilai Islam yang moderat, damai, dan relevan dengan zaman."
+  },
+  // 50
+  {
+    no: 50, materi: "Peran Pelajar Muslim di Era Digital",
+    tipe: "PG",
+    soal: "Sikap berkemajuan yang paling tepat bagi seorang pelajar Muslim di era digital adalah …",
+    opsi: [
+      "Menghabiskan waktu untuk hiburan digital tanpa batasan",
+      "Menolak semua produk teknologi karena dianggap merusak akhlak",
+      "Memanfaatkan teknologi secara bijak untuk menuntut ilmu, berdakwah, dan memberikan kontribusi positif",
+      "Mengikuti semua tren viral meskipun bertentangan dengan nilai Islam",
+      "Bersikap apatis terhadap perkembangan ilmu pengetahuan"
+    ],
+    kunci: 2,
+    pembahasan: "Pelajar Muslim yang berkemajuan memanfaatkan teknologi untuk kebaikan: menuntut ilmu, berdakwah digital, berkarya, dan berkontribusi pada masyarakat dengan tetap menjaga akhlak dan identitas Islam."
+  }
+];
+
+// ============================================================
+//  STATE
+// ============================================================
+let currentIdx = 0;
+let jawaban = new Array(soalData.length).fill(null);
+let sudahCek = new Array(soalData.length).fill(false);
+
+// ============================================================
+//  RENDER
+// ============================================================
+function render() {
+  const s = soalData[currentIdx];
+  document.getElementById('nomor-display').textContent = s.no;
+  document.getElementById('materi-display').textContent = s.materi;
+
+  const tipeLabel = { PG: 'Pilihan Ganda', PGK: 'Pilihan Ganda Kompleks', BS: 'Benar–Salah', JODOH: 'Menjodohkan' };
+  document.getElementById('tipe-display').textContent = tipeLabel[s.tipe] || s.tipe;
+  document.getElementById('soal-text').textContent = s.soal;
+
+  // progress
+  const pct = Math.round(((currentIdx + 1) / soalData.length) * 100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = `Soal ${currentIdx + 1} dari ${soalData.length}`;
+
+  renderJawaban(s);
+  renderFeedback(s);
+
+  document.getElementById('btn-prev').style.display = currentIdx === 0 ? 'none' : '';
+  document.getElementById('btn-next').style.display = currentIdx < soalData.length - 1 ? '' : 'none';
+  document.getElementById('btn-submit').style.display = currentIdx === soalData.length - 1 ? '' : 'none';
+  document.getElementById('btn-cek').style.display = '';
+}
+
+function renderJawaban(s) {
+  const area = document.getElementById('jawaban-area');
+  const locked = sudahCek[currentIdx];
+
+  if (s.tipe === 'PG') {
+    let html = '<div class="pilihan" id="pilihan-wrap">';
+    s.opsi.forEach((o, i) => {
+      const checked = jawaban[currentIdx] === i ? 'checked' : '';
+      html += `<label id="lbl-${i}"><input type="radio" name="pg" value="${i}" ${checked} ${locked ? 'disabled' : ''} onchange="simpanJawaban(${i})">&nbsp;${String.fromCharCode(65+i)}. ${o}</label>`;
+    });
+    html += '</div>';
+    area.innerHTML = html;
+    if (locked) warnakanPG(s);
+
+  } else if (s.tipe === 'PGK') {
+    let html = '<div class="pilihan" id="pilihan-wrap">';
+    s.opsi.forEach((o, i) => {
+      const saved = Array.isArray(jawaban[currentIdx]) && jawaban[currentIdx].includes(i);
+      html += `<label id="lbl-${i}"><input type="checkbox" value="${i}" ${saved ? 'checked' : ''} ${locked ? 'disabled' : ''} onchange="simpanJawabanPGK(${i}, this.checked)">&nbsp;${String.fromCharCode(65+i)}. ${o}</label>`;
+    });
+    html += '</div>';
+    area.innerHTML = html;
+    if (locked) warnakanPGK(s);
+
+  } else if (s.tipe === 'BS') {
+    let html = '<div class="bs-list">';
+    s.pernyataan.forEach((p, i) => {
+      const val = jawaban[currentIdx] ? jawaban[currentIdx][i] : null;
+      html += `<div class="bs-item">
+        <div class="bs-pernyataan">${i+1}. ${p}</div>
+        <div class="bs-opsi">
+          <label><input type="radio" name="bs${i}" value="true" ${val === true ? 'checked' : ''} ${locked ? 'disabled' : ''} onchange="simpanJawabanBS(${i}, true)"> Benar</label>
+          <label><input type="radio" name="bs${i}" value="false" ${val === false ? 'checked' : ''} ${locked ? 'disabled' : ''} onchange="simpanJawabanBS(${i}, false)"> Salah</label>
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+    area.innerHTML = html;
+
+  } else if (s.tipe === 'JODOH') {
+    const opts = s.kanan.map(k => `<option value="${k.huruf}">${k.huruf}</option>`).join('');
+    let html = '<div class="jodoh-container"><div class="jodoh-kiri">';
+    s.kiri.forEach((k, i) => {
+      const val = jawaban[currentIdx] ? (jawaban[currentIdx][i] || '') : '';
+      html += `<div class="jodoh-item kiri">${i+1}. ${k}
+        <select onchange="simpanJawabanJodoh(${i}, this.value)" ${locked ? 'disabled' : ''}>
+          <option value="">-- Pilih --</option>${opts.replace(`value="${val}"`, `value="${val}" selected`)}
+        </select>
+      </div>`;
+    });
+    html += '</div><div class="jodoh-kanan">';
+    s.kanan.forEach(k => {
+      html += `<div class="jodoh-item kanan"><span class="jodoh-huruf">${k.huruf}.</span> ${k.teks}</div>`;
+    });
+    html += '</div></div>';
+    area.innerHTML = html;
+  }
+}
+
+function warnakanPG(s) {
+  s.opsi.forEach((_, i) => {
+    const lbl = document.getElementById('lbl-' + i);
+    if (!lbl) return;
+    if (i === s.kunci) lbl.classList.add('jawaban-benar');
+    else if (jawaban[currentIdx] === i) lbl.classList.add('jawaban-salah');
+  });
+}
+
+function warnakanPGK(s) {
+  s.opsi.forEach((_, i) => {
+    const lbl = document.getElementById('lbl-' + i);
+    if (!lbl) return;
+    const benar = s.kunci.includes(i);
+    const dipilih = Array.isArray(jawaban[currentIdx]) && jawaban[currentIdx].includes(i);
+    if (benar) lbl.classList.add('jawaban-benar');
+    else if (dipilih && !benar) lbl.classList.add('jawaban-salah');
+  });
+}
+
+function renderFeedback(s) {
+  const fb = document.getElementById('feedback');
+  if (!sudahCek[currentIdx]) { fb.className = 'feedback'; return; }
+  const benar = isBenar(s, jawaban[currentIdx]);
+  fb.className = 'feedback show ' + (benar ? 'benar' : 'salah');
+  fb.innerHTML = `<strong>${benar ? '✅ Benar!' : '❌ Belum Tepat.'}</strong><br>${s.pembahasan}`;
+}
+
+// ============================================================
+//  SIMPAN JAWABAN
+// ============================================================
+function simpanJawaban(val) { jawaban[currentIdx] = parseInt(val); }
+
+function simpanJawabanPGK(idx, checked) {
+  if (!Array.isArray(jawaban[currentIdx])) jawaban[currentIdx] = [];
+  if (checked) { if (!jawaban[currentIdx].includes(idx)) jawaban[currentIdx].push(idx); }
+  else { jawaban[currentIdx] = jawaban[currentIdx].filter(x => x !== idx); }
+}
+
+function simpanJawabanBS(idx, val) {
+  if (!jawaban[currentIdx]) jawaban[currentIdx] = {};
+  jawaban[currentIdx][idx] = val;
+}
+
+function simpanJawabanJodoh(idx, val) {
+  if (!jawaban[currentIdx]) jawaban[currentIdx] = {};
+  jawaban[currentIdx][idx] = val;
+}
+
+// ============================================================
+//  CEK JAWABAN
+// ============================================================
+function isBenar(s, jaw) {
+  if (jaw === null || jaw === undefined) return false;
+  if (s.tipe === 'PG') return jaw === s.kunci;
+  if (s.tipe === 'PGK') {
+    if (!Array.isArray(jaw)) return false;
+    const sorted = [...jaw].sort(); const ks = [...s.kunci].sort();
+    return sorted.length === ks.length && sorted.every((v, i) => v === ks[i]);
+  }
+  if (s.tipe === 'BS') {
+    if (typeof jaw !== 'object') return false;
+    return s.kunci.every((v, i) => jaw[i] === v);
+  }
+  if (s.tipe === 'JODOH') {
+    if (typeof jaw !== 'object') return false;
+    return s.kunci.every((v, i) => jaw[i] === v);
+  }
+  return false;
+}
+
+function cekJawaban() {
+  const s = soalData[currentIdx];
+  if (jawaban[currentIdx] === null || jawaban[currentIdx] === undefined) {
+    // Untuk BS dan JODOH, cek lebih fleksibel
+    if ((s.tipe === 'BS' || s.tipe === 'JODOH') && typeof jawaban[currentIdx] !== 'object') {
+      alert('Silakan isi jawaban terlebih dahulu!');
+      return;
+    }
+  }
+  sudahCek[currentIdx] = true;
+  renderJawaban(s);
+  renderFeedback(s);
+  document.getElementById('btn-cek').style.display = 'none';
+}
+
+// ============================================================
+//  NAVIGASI
+// ============================================================
+function nextSoal() { if (currentIdx < soalData.length - 1) { currentIdx++; render(); window.scrollTo(0,0); } }
+function prevSoal() { if (currentIdx > 0) { currentIdx--; render(); window.scrollTo(0,0); } }
+
+// ============================================================
+//  SUBMIT SEMUA
+// ============================================================
+function submitSemua() {
+  let benar = 0, salah = 0, kosong = 0;
+  soalData.forEach((s, i) => {
+    if (jawaban[i] === null || jawaban[i] === undefined) kosong++;
+    else if (isBenar(s, jawaban[i])) benar++;
+    else salah++;
+  });
+  const nilai = Math.round((benar / soalData.length) * 100);
+  document.getElementById('nilai-angka').textContent = nilai;
+  document.getElementById('jml-benar').textContent = benar;
+  document.getElementById('jml-salah').textContent = salah;
+  document.getElementById('jml-kosong').textContent = kosong;
+
+  let ket = '';
+  if (nilai >= 90) ket = '🌟 Luar Biasa! Pertahankan!';
+  else if (nilai >= 75) ket = '👍 Bagus! Terus tingkatkan!';
+  else if (nilai >= 60) ket = '💪 Cukup, masih bisa lebih baik!';
+  else ket = '📚 Perlu belajar lebih giat lagi.';
+  document.getElementById('nilai-ket').textContent = ket;
+
+  document.getElementById('soal-card').style.display = 'none';
+  document.getElementById('progress-bar-wrap').style.display = 'none';
+  document.getElementById('progress-label').style.display = 'none';
+  document.getElementById('hasil').style.display = 'block';
+  window.scrollTo(0,0);
+}
+
+function ulangLagi() {
+  currentIdx = 0;
+  jawaban = new Array(soalData.length).fill(null);
+  sudahCek = new Array(soalData.length).fill(false);
+  document.getElementById('soal-card').style.display = '';
+  document.getElementById('progress-bar-wrap').style.display = '';
+  document.getElementById('progress-label').style.display = '';
+  document.getElementById('hasil').style.display = 'none';
+  render();
+  window.scrollTo(0,0);
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+render();
+</script>
+</body>
+</html>
